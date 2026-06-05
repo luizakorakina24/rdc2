@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>РДЦ | Тахографы и ГЛОНАСС</title>
+    <meta name="description" content="Установка, калибровка и ремонт тахографов. ГЛОНАСС, контроль топлива. Вологодская, Архангельская, Костромская области.">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #f5f8fc;
+            color: #1a2c3e;
+            line-height: 1.5;
+            padding-bottom: 70px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header */
+        .app-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 16px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        /* Пустое место под логотип — вы сами вставите фото */
+        .header-logo-img {
+            height: 40px;
+            width: 40px;
+            background: transparent;
+            border-radius: 8px;
+        }
+
+        .company-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a2c3e;
+            padding-left: 0;
+            line-height: 1.2;
+        }
+
+        .company-title span {
+            font-size: 10px;
+            font-weight: 500;
+            color: #5c6f87;
+            display: block;
+        }
+
+        .hotline-icon {
+            background: #eef2f6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 11px;
+            color: #2c7be5;
+            white-space: nowrap;
+        }
+
+        /* Анимации — мягкие, без перебора */
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% {
+                box-shadow: 0 2px 8px rgba(44, 123, 229, 0.15);
+            }
+            50% {
+                box-shadow: 0 4px 12px rgba(44, 123, 229, 0.25);
+            }
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes barGrow {
+            from { height: 0; }
+            to { height: var(--h); }
+        }
+
+        @keyframes needleSwing {
+            0%, 100% { transform: rotate(-35deg); }
+            50% { transform: rotate(35deg); }
+        }
+
+        .page {
+            display: none;
+            padding: 20px 0 30px;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        /* Карточки */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+
+        /* Баннер на главной */
+        .hero-banner {
+            background: linear-gradient(135deg, #2c7be5, #5a9eff);
+            border-radius: 24px;
+            padding: 28px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: gentlePulse 3s ease infinite;
+        }
+
+        .hero-banner i {
+            font-size: 44px;
+            color: white;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: iconFloat 2.5s ease infinite;
+        }
+
+        .hero-banner h2 {
+            color: white;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .hero-banner p {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+
+        /* Шкала экономии топлива */
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #1a2c3e;
+            text-align: center;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 24px;
+            height: 160px;
+            margin: 20px 0;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .bar {
+            width: 100%;
+            max-width: 60px;
+            background: linear-gradient(180deg, #2c7be5, #5a9eff);
+            border-radius: 12px 12px 4px 4px;
+            animation: barGrow 0.6s ease-out;
+            transition: height 0.3s;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a2c3e;
+        }
+
+        .bar-value {
+            font-size: 11px;
+            color: #5c6f87;
+        }
+
+        /* Спидометр (контроль скорости) */
+        .speedometer {
+            background: linear-gradient(135deg, #1a2c3e, #2d4a6e);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .speedometer h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .speedo-gauge {
+            position: relative;
+            width: 180px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 180px 180px 0 0;
+            overflow: hidden;
+        }
+
+        .speedo-needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            height: 70px;
+            background: #ff9f4a;
+            transform-origin: bottom center;
+            animation: needleSwing 3s ease-in-out infinite;
+            border-radius: 4px;
+            margin-left: -2px;
+        }
+
+        .speedo-needle::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: -6px;
+            width: 16px;
+            height: 16px;
+            background: #ff9f4a;
+            border-radius: 50%;
+        }
+
+        .speedo-labels {
+            display: flex;
+            justify-content: space-between;
+            width: 180px;
+            margin: 0 auto;
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .speedo-value {
+            margin-top: 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Акция */
+        .offer-banner {
+            background: #eef2fc;
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .offer-banner:hover {
+            background: #e8edf8;
+            transform: translateX(2px);
+        }
+
+        .offer-banner i {
+            color: #2c7be5;
+            margin-right: 8px;
+        }
+
+        .offer-banner span {
+            font-weight: 700;
+            color: #2c7be5;
+        }
+
+        /* Обычные стили */
+        .badge {
+            background: #eef2fc;
+            color: #2c7be5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a2c3e;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a2c3e;
+            margin-bottom: 16px;
+        }
+
+        .hero-title span {
+            color: #2c7be5;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            background: #2c7be5;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1a68d1;
+        }
+
+        .service-list {
+            list-style: none;
+        }
+
+        .service-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .service-list li:last-child {
+            border-bottom: none;
+        }
+
+        .service-list i {
+            width: 24px;
+            color: #2c7be5;
+        }
+
+        .contact-info p {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .contact-info i {
+            width: 24px;
+            color: #2c7be5;
+        }
+
+        /* Форма */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c7be5;
+            box-shadow: 0 0 0 2px rgba(44, 123, 229, 0.1);
+        }
+
+        .captcha-box {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0;
+        }
+
+        .captcha-btn {
+            background: white;
+            border: 1px solid #cbd5e0;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .captcha-btn.active {
+            background: #2c7be5;
+            color: white;
+            border-color: #2c7be5;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .required-star {
+            color: #e53e3e;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px 20px;
+            z-index: 200;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            color: #8a9bb0;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+
+        .tab-item i {
+            font-size: 20px;
+        }
+
+        .tab-item.active {
+            color: #2c7be5;
+            background: #eef2fc;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #8a9bb0;
+            padding: 20px 0;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div style="position: fixed; bottom: 80px; right: 10px; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 20px; font-size: 9px; font-family: monospace; color: #2c7be5; z-index: 9999; border: 1px solid #2c7be5;" id="dbStatus">
+     Загрузка БД...
+</div>
+
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo-area">
+            <!-- ПУСТОЕ МЕСТО ПОД ЛОГОТИП. ВСТАВЬТЕ СВОЁ ФОТО В src="ВАШ_ФАЙЛ.jpg" -->
+            <img src="./logo.jpg" alt="Логотип" class="header-logo-img">
+            <div class="company-title">
+                РДЦ
+                <span>Региональный диспетчерский центр</span>
+            </div>
+        </div>
+        <div class="hotline-icon">
+            <i class="fas fa-headset"></i> 8-800-555-35-35
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Главная -->
+    <div id="page-main" class="page active-page">
+        <div class="container">
+            <div class="hero-banner">
+                <i class="fas fa-tachometer-alt"></i>
+                <h2>Профессиональная установка тахографов</h2>
+                <p>Сертифицированные мастера · Гарантия 12 месяцев</p>
+            </div>
+
+            <div class="badge">
+                <i class="fas fa-check-circle"></i> АВТОРИЗИРОВАННАЯ МАСТЕРСКАЯ
+            </div>
+            <h1 class="hero-title">Тахографы: <span>установка, калибровка, ремонт</span></h1>
+
+            <div class="card">
+                <p><strong>Вологда, Череповец, Великий Устюг, Кадуй, Вельск, Шарья</strong></p>
+                <p style="color: #5c6f87; font-size: 14px; margin-top: 8px;">Вологодская, Архангельская, Костромская области</p>
+            </div>
+
+            <!-- Шкала экономии топлива -->
+            <div class="chart-container">
+                <div class="chart-title">Экономия топлива с нашими тахографами</div>
+                <div class="chart-bars">
+                    <div class="bar-item">
+                        <div class="bar" style="--h: 60px; height: 60px; width: 50px;"></div>
+                        <div class="bar-label">Без системы</div>
+                        <div class="bar-value">0%</div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="--h: 90px; height: 90px; width: 50px;"></div>
+                        <div class="bar-label">С контролем</div>
+                        <div class="bar-value">15%</div>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="--h: 130px; height: 130px; width: 50px;"></div>
+                        <div class="bar-label">С ДУТ</div>
+                        <div class="bar-value">25-30%</div>
+                    </div>
+                </div>
+                <p style="font-size: 13px; color: #5c6f87; text-align: center; margin-top: 12px;">*Данные на основе реальных клиентов</p>
+            </div>
+
+            <!-- Контроль скорости (спидометр) -->
+            <div class="speedometer">
+                <h3>Контроль скорости в реальном времени</h3>
+                <div class="speedo-gauge">
+                    <div class="speedo-needle"></div>
+                </div>
+                <div class="speedo-labels">
+                    <span>0</span>
+                    <span>30</span>
+                    <span>60</span>
+                    <span>90</span>
+                    <span>120</span>
+                </div>
+                <div class="speedo-value">ГЛОНАСС / GPS мониторинг</div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px; font-size: 18px;">Почему выбирают нас</h3>
+                <div class="service-list">
+                    <li><i class="fas fa-check-circle"></i> 13 лет на рынке, 3000+ оборудованных авто</li>
+                    <li><i class="fas fa-check-circle"></i> Официальные партнёры VDO, Штрих-М, Атол</li>
+                    <li><i class="fas fa-check-circle"></i> Собственный сервисный центр и лаборатория</li>
+                    <li><i class="fas fa-check-circle"></i> Выездные бригады по трём областям</li>
+                    <li><i class="fas fa-check-circle"></i> Гарантия 12 месяцев на все работы</li>
+                </div>
+            </div>
+
+            <!-- Акция -->
+            <div class="offer-banner" id="offerBanner">
+                <i class="fas fa-tag"></i> <span>Акция:</span> Скидка 15% на установку тахографа до конца июня
+                <i class="fas fa-arrow-right" style="float: right;"></i>
+            </div>
+
+            <button data-tab="support" class="btn">
+                <i class="fas fa-paper-plane"></i> Оставить заявку
+            </button>
+        </div>
+    </div>
+
+    <!-- Тахограф -->
+    <div id="page-tachograph" class="page">
+        <div class="container">
+            <div class="badge"><i class="fas fa-tachometer-alt"></i> Тахографы</div>
+            <h2 class="section-title">Модели и цены</h2>
+
+            <div class="card">
+                <h3 style="margin-bottom: 8px;">VDO DTCO 4.1</h3>
+                <p style="color: #5c6f87; font-size: 14px; margin-bottom: 12px;">Немецкое качество, ЕСТР, гарантия 2 года</p>
+                <p><strong>68 000 ₽</strong> с установкой</p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 8px;">Штрих-М ТахоRUS</h3>
+                <p style="color: #5c6f87; font-size: 14px; margin-bottom: 12px;">Отечественное производство, криптозащита</p>
+                <p><strong>45 000 ₽</strong> под ключ</p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 8px;">Атол Drive 5</h3>
+                <p style="color: #5c6f87; font-size: 14px; margin-bottom: 12px;">Сенсорный экран, простое меню</p>
+                <p><strong>52 000 ₽</strong> с калибровкой</p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px; font-size: 18px;">Прайс на услуги</h3>
+                <div class="price-row"><span>Установка тахографа</span><strong>от 8 500 ₽</strong></div>
+                <div class="price-row"><span>Калибровка / активация</span><strong>3 200 ₽</strong></div>
+                <div class="price-row"><span>Замена блока СКЗИ</span><strong>5 000 ₽</strong></div>
+                <div class="price-row"><span>Считывание данных</span><strong>1 200 ₽</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ГЛОНАСС -->
+    <div id="page-glonass" class="page">
+        <div class="container">
+            <div class="badge"><i class="fas fa-satellite-dish"></i> ГЛОНАСС / GPS</div>
+            <h2 class="section-title">Контроль топлива и транспорта</h2>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Возможности системы</h3>
+                <div class="service-list">
+                    <li><i class="fas fa-gas-pump"></i> Датчики уровня топлива — точность до 1 литра</li>
+                    <li><i class="fas fa-chart-line"></i> Экономия до 30% топливного бюджета</li>
+                    <li><i class="fas fa-map-marked-alt"></i> Трекинг в реальном времени</li>
+                    <li><i class="fas fa-file-invoice"></i> Автоматические путевые листы</li>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Стоимость подключения</h3>
+                <div class="price-row"><span>Базовый терминал ГЛОНАСС</span><strong>от 7 500 ₽</strong></div>
+                <div class="price-row"><span>Датчик уровня топлива</span><strong>от 4 000 ₽</strong></div>
+                <div class="price-row"><span>Абонентская плата</span><strong>от 250 ₽/мес</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сервис -->
+    <div id="page-service" class="page">
+        <div class="container">
+            <div class="badge"><i class="fas fa-tools"></i> Сервисный центр</div>
+            <h2 class="section-title">Ремонт и диагностика</h2>
+
+            <div class="card">
+                <div class="service-list">
+                    <li><i class="fas fa-stethoscope"></i> <strong>Бесплатная диагностика</strong> — при последующем ремонте</li>
+                    <li><i class="fas fa-microscope"></i> <strong>Ремонт плат</strong> — восстановление без замены блока</li>
+                    <li><i class="fas fa-truck-fast"></i> <strong>Выездная бригада</strong> — по всей области в день заявки</li>
+                    <li><i class="fas fa-shield-alt"></i> <strong>Гарантия 12 месяцев</strong> — на все работы</li>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Стоимость ремонта</h3>
+                <div class="price-row"><span>Диагностика</span><strong>Бесплатно</strong></div>
+                <div class="price-row"><span>Замена шлейфа</span><strong>от 1 500 ₽</strong></div>
+                <div class="price-row"><span>Ремонт платы</span><strong>от 3 500 ₽</strong></div>
+                <div class="price-row"><span>Замена динамика / пинов</span><strong>от 800 ₽</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контакты -->
+    <div id="page-contacts" class="page">
+        <div class="container">
+            <div class="badge"><i class="fas fa-address-card"></i> Контакты</div>
+            <h2 class="section-title">Свяжитесь с нами</h2>
+
+            <div class="card">
+                <div class="contact-info">
+                    <p><i class="fas fa-map-marker-alt"></i> <strong>Вологда</strong> — ул. Горького, 125, офис 304</p>
+                    <p><i class="fas fa-city"></i> <strong>Череповец</strong> — пр. Победы, 89, ТЦ «Континент»</p>
+                    <p><i class="fas fa-phone-alt"></i> <strong>Горячая линия</strong> — 8-800-555-35-35 (бесплатно)</p>
+                    <p><i class="fab fa-whatsapp"></i> <strong>WhatsApp / Telegram</strong> — +7 (999) 555-35-35</p>
+                    <p><i class="fas fa-envelope"></i> <strong>Email</strong> — info@rdc35.ru</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Режим работы</h3>
+                <div class="price-row"><span>Пн–Пт</span><strong>9:00 – 19:00</strong></div>
+                <div class="price-row"><span>Суббота</span><strong>10:00 – 15:00</strong></div>
+                <div class="price-row"><span>Воскресенье</span><strong>Выездные бригады</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заявка -->
+    <div id="page-support" class="page">
+        <div class="container">
+            <div class="badge"><i class="fas fa-headset"></i> Техподдержка</div>
+            <h2 class="section-title">Заявка на выполнение работ</h2>
+
+            <div class="card">
+                <form id="techSupportForm">
+                    <div class="form-group">
+                        <label>ФИО <span class="required-star">*</span></label>
+                        <input type="text" id="supportFio" required placeholder="Иванов Иван Иванович">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон <span class="required-star">*</span></label>
+                        <input type="tel" id="supportPhone" required placeholder="+7 (999) 123-45-67">
+                    </div>
+                    <div class="form-group">
+                        <label>Email <span class="required-star">*</span></label>
+                        <input type="email" id="supportEmail" required placeholder="client@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Вид оборудования</label>
+                        <select id="supportEquipment">
+                            <option>Тахограф</option>
+                            <option>ГЛОНАСС терминал</option>
+                            <option>Датчик уровня топлива</option>
+                            <option>Видеорегистратор</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea rows="3" id="supportMessage" placeholder="Опишите проблему или желаемую работу"></textarea>
+                    </div>
+
+                    <div class="captcha-box">
+                        <span><i class="fas fa-shield-alt"></i> Я не робот</span>
+                        <button type="button" id="captchaBtn" class="captcha-btn">Нажмите</button>
+                    </div>
+                    <input type="hidden" id="captchaVerified" value="0">
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="consentData" required>
+                        <label style="font-size: 12px;">Согласие на обработку персональных данных <span class="required-star">*</span></label>
+                    </div>
+
+                    <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> Отправить заявку</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="tab-bar">
+    <button class="tab-item active" data-tab="main"><i class="fas fa-home"></i><span>Главная</span></button>
+    <button class="tab-item" data-tab="tachograph"><i class="fas fa-tachometer-alt"></i><span>Тахограф</span></button>
+    <button class="tab-item" data-tab="glonass"><i class="fas fa-satellite-dish"></i><span>ГЛОНАСС</span></button>
+    <button class="tab-item" data-tab="service"><i class="fas fa-tools"></i><span>Сервис</span></button>
+    <button class="tab-item" data-tab="contacts"><i class="fas fa-phone-alt"></i><span>Контакты</span></button>
+    <button class="tab-item" data-tab="support"><i class="fas fa-life-ring"></i><span>Заявка</span></button>
+</div>
+
+<div class="container">
+    <div class="footer-note">
+        © 2013–2026 Региональный диспетчерский центр
+    </div>
+</div>
+
+<script>
+    // Переключение табов// ========== SQLite БАЗА ДАННЫХ ДЛЯ ЗАЯВОК ==========
+let db = null;
+let dbReady = false;
+
+async function initDatabase() {
+    const statusDiv = document.getElementById('dbStatus');
+    if (!statusDiv) return;
+    
+    statusDiv.innerHTML = ' Загрузка SQLite...';
+    
+    try {
+        const SQL = window.SQL;
+        const config = { locateFile: filename => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${filename}` };
+        const SQLlib = await SQL.initSqlJs(config);
+        db = new SQLlib.Database();
+        
+        // СОЗДАНИЕ ТАБЛИЦЫ ЗАЯВОК
+        db.run(`CREATE TABLE IF NOT EXISTS requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fio TEXT,
+            phone TEXT,
+            email TEXT,
+            equipment TEXT,
+            message TEXT,
+            created_at TEXT
+        )`);
+        
+        dbReady = true;
+        
+        // ПОДСЧЁТ КОЛИЧЕСТВА ЗАЯВОК
+        let count = 0;
+        try {
+            const result = db.exec("SELECT COUNT(*) FROM requests");
+            if (result && result[0]) count = result[0].values[0][0];
+        } catch(e) { count = 0; }
+        
+        statusDiv.innerHTML = ` SQLite | Заявок: ${count}`;
+        console.log('=== БАЗА ДАННЫХ SQLite ГОТОВА ===');
+        console.log('Таблица requests:', db.exec("SELECT * FROM requests"));
+        
+    } catch (error) {
+        console.error('Ошибка загрузки БД:', error);
+        statusDiv.innerHTML = ' Ошибка БД';
+    }
+}
+
+// ФУНКЦИЯ СОХРАНЕНИЯ ЗАЯВКИ В БД
+function saveRequestToDB(fio, phone, email, equipment, message) {
+    if (!dbReady || !db) {
+        console.log('⚠️ БД не готова, сохраняем в localStorage');
+        const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+        requests.push({
+            id: Date.now(),
+            fio: fio,
+            phone: phone,
+            email: email,
+            equipment: equipment,
+            message: message,
+            created_at: new Date().toISOString()
+        });
+        localStorage.setItem('requests', JSON.stringify(requests));
+        return false;
+    }
+    
+    try {
+        db.run(`INSERT INTO requests (fio, phone, email, equipment, message, created_at) 
+                VALUES (?, ?, ?, ?, ?, ?)`, 
+                [fio, phone, email, equipment, message, new Date().toISOString()]);
+        
+        // ОБНОВЛЯЕМ СЧЁТЧИК
+        const result = db.exec("SELECT COUNT(*) FROM requests");
+        const count = result[0].values[0][0];
+        const statusDiv = document.getElementById('dbStatus');
+        if (statusDiv) statusDiv.innerHTML = ` SQLite | Заявок: ${count}`;
+        
+        console.log(' Новая заявка в БД:', {fio, phone, email, equipment, message});
+        return true;
+    } catch (error) {
+        console.error(' Ошибка записи в БД:', error);
+        return false;
+    }
+}
+
+// ФУНКЦИЯ ПРОСМОТРА ВСЕХ ЗАЯВОК (в консоли: showRequests())
+window.showRequests = function() {
+    if (dbReady && db) {
+        const result = db.exec("SELECT * FROM requests ORDER BY id DESC");
+        console.log('=== ВСЕ ЗАЯВКИ ИЗ БД SQLite ===');
+        console.table(result[0]?.values || []);
+        console.log(` Всего заявок в БД: ${result[0]?.values?.length || 0}`);
+        alert(`Всего заявок в БД: ${result[0]?.values?.length || 0}\nСмотрите консоль (F12)`);
+    } else {
+        const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+        console.log('=== ВСЕ ЗАЯВКИ ИЗ localStorage ===');
+        console.table(requests);
+        alert(`Всего заявок в localStorage: ${requests.length}\nСмотрите консоль (F12)`);
+    }
+};
+
+// ПЕРЕОПРЕДЕЛЯЕМ ОТПРАВКУ ФОРМЫ (СОХРАНЕНИЕ В БД)
+function overrideFormSubmit() {
+    const form = document.getElementById('techSupportForm');
+    if (!form) return;
+    
+    const newForm = form.cloneNode(true);
+    form.parentNode.replaceChild(newForm, form);
+    
+    newForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Проверка капчи
+        const captchaVerified = document.getElementById('captchaVerified');
+        if (!captchaVerified || captchaVerified.value !== '1') {
+            alert(" Пожалуйста, подтвердите, что вы не робот.");
+            return;
+        }
+        
+        // Проверка согласия
+        const consentData = document.getElementById('consentData');
+        if (!consentData || !consentData.checked) {
+            alert(" Необходимо дать согласие на обработку персональных данных.");
+            return;
+        }
+        
+        // Сбор данных
+        const fio = document.getElementById('supportFio')?.value.trim() || '';
+        const phone = document.getElementById('supportPhone')?.value.trim() || '';
+        const email = document.getElementById('supportEmail')?.value.trim() || '';
+        const equipment = document.getElementById('supportEquipment')?.value || '';
+        const message = document.getElementById('supportMessage')?.value || '';
+        
+        if (!fio || !phone || !email) {
+            alert(" Заполните обязательные поля: ФИО, Телефон, Email.");
+            return;
+        }
+        
+        // СОХРАНЯЕМ В БД
+        const saved = saveRequestToDB(fio, phone, email, equipment, message);
+        
+        if (saved) {
+            alert(` Заявка сохранена в базу данных SQLite!\n\nФИО: ${fio}\nТелефон: ${phone}\nEmail: ${email}\n\nСпециалист свяжется с вами.`);
+        } else if (localStorage.getItem('requests')) {
+            alert(` Заявка сохранена в localStorage (резерв).\n\nФИО: ${fio}\nТелефон: ${phone}`);
+        } else {
+            alert(` Заявка принята! Специалист свяжется с вами.`);
+        }
+        
+        newForm.reset();
+        
+        // Сброс капчи
+        const captchaBtn = document.getElementById('captchaBtn');
+        if (captchaBtn) {
+            captchaBtn.textContent = 'Нажмите';
+            captchaBtn.classList.remove('active');
+        }
+        if (captchaVerified) captchaVerified.value = '0';
+    });
+}
+
+// ЗАПУСК БД
+document.addEventListener('DOMContentLoaded', function() {
+    initDatabase();
+    overrideFormSubmit();
+});
+
+console.log(' Сайт ООО "РДЦ" | Для просмотра заявок введите в консоли: showRequests()');
+    const pages = document.querySelectorAll('.page');
+    const tabButtons = document.querySelectorAll('.tab-item');
+
+    function switchTab(tabId) {
+        pages.forEach(page => page.classList.remove('active-page'));
+        const activePage = document.getElementById(`page-${tabId}`);
+        if (activePage) activePage.classList.add('active-page');
+
+        tabButtons.forEach(btn => {
+            if (btn.getAttribute('data-tab') === tabId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            if (tabId) switchTab(tabId);
+        });
+    });
+
+    document.querySelectorAll('[data-tab="support"]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchTab('support');
+        });
+    });
+
+    // Баннер акции → переход на заявку
+    const offerBanner = document.getElementById('offerBanner');
+    if (offerBanner) {
+        offerBanner.addEventListener('click', () => {
+            switchTab('support');
+        });
+    }
+
+    // Капча
+    const captchaBtn = document.getElementById('captchaBtn');
+    const captchaVerified = document.getElementById('captchaVerified');
+
+    if (captchaBtn) {
+        captchaBtn.addEventListener('click', () => {
+            captchaBtn.textContent = 'Подтверждено';
+            captchaBtn.classList.add('active');
+            captchaVerified.value = '1';
+        });
+    }
+
+    // Форма
+    const form = document.getElementById('techSupportForm');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (captchaVerified.value !== '1') {
+                alert('Пожалуйста, подтвердите, что вы не робот.');
+                return;
+            }
+
+            const consent = document.getElementById('consentData');
+            if (!consent.checked) {
+                alert('Необходимо дать согласие на обработку персональных данных.');
+                return;
+            }
+
+            const fio = document.getElementById('supportFio').value.trim();
+            const phone = document.getElementById('supportPhone').value.trim();
+            const email = document.getElementById('supportEmail').value.trim();
+
+            if (!fio || !phone || !email) {
+                alert('Заполните все обязательные поля (ФИО, Телефон, Email).');
+                return;
+            }
+
+            alert('Заявка успешно отправлена! Специалист свяжется с вами.');
+            form.reset();
+            captchaBtn.textContent = 'Нажмите';
+            captchaBtn.classList.remove('active');
+            captchaVerified.value = '0';
+        });
+    }
+</script>
+</body>
+</html>
